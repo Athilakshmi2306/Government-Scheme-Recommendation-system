@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setu — Government Scheme Recommendation Platform</title>
+<meta name="description" content="Choose the citizen portal or the admin panel for the Setu scheme recommendation platform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .gateway{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;}
+  .gateway-mark{
+    width:64px;height:64px;border-radius:16px;margin-bottom:26px;
+    background:conic-gradient(from 220deg, var(--teal), var(--marigold), var(--teal));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--mono);font-weight:700;font-size:1.6rem;
+  }
+  .gateway-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:760px;width:100%;margin-top:38px;}
+  .gateway-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-l);padding:34px 28px;text-align:left;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .gateway-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-pop);border-color:var(--teal);}
+  .gateway-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:16px;}
+  @media (max-width:640px){.gateway-cards{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="gateway">
+  <div class="gateway-mark">S</div>
+  <p class="eyebrow" style="justify-content:center;">AI-assisted scheme matching</p>
+  <h1 style="font-size:2.2rem;max-width:22ch;">Two ways into Setu</h1>
+  <p class="lede" style="max-width:46ch;margin:0 auto;">The citizen portal finds schemes for a person. The admin panel manages the scheme database behind it. Pick where you're headed.</p>
+
+  <div class="gateway-cards">
+    <a href="user/index.html" class="gateway-card">
+      <div class="gateway-icon" style="background:var(--teal-light);">🧑‍🌾</div>
+      <h3>Citizen Portal</h3>
+      <p class="muted" style="font-size:.9rem;margin-bottom:14px;">Run the eligibility check, browse ranked recommendations, and chat with the AI assistant.</p>
+      <span class="btn btn-primary btn-sm">Enter citizen portal →</span>
+    </a>
+    <a href="admin/login.html" class="gateway-card">
+      <div class="gateway-icon" style="background:var(--paper-dim);">🗂️</div>
+      <h3>Admin Panel</h3>
+      <p class="muted" style="font-size:.9rem;margin-bottom:14px;">Add, edit or retire schemes, and see coverage analytics across the database.</p>
+      <span class="btn btn-dark btn-sm">Enter admin panel →</span>
+    </a>
+  </div>
+
+  <p class="muted" style="font-size:.78rem;margin-top:34px;">Demo project for illustration. Admin demo login — username <b>admin</b>, password <b>setu2026</b>.</p>
+</div>
+
+</body>
+</html>

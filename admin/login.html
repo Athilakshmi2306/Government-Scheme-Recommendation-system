@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Setu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="admin-body">
+
+<div class="login-shell">
+  <div class="login-card">
+    <div class="login-mark">S</div>
+    <h2 style="margin-bottom:4px;">Admin sign in</h2>
+    <p class="muted" style="font-size:.9rem;margin-bottom:26px;">Manage the scheme database that powers citizen recommendations.</p>
+
+    <div class="admin-error" id="loginError">Incorrect username or password. Try again.</div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="admin" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="text" id="password" placeholder="Enter password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+
+    <p class="muted" style="font-size:.78rem;margin-top:20px;text-align:center;">Demo credentials — username <b>admin</b>, password <b>setu2026</b></p>
+    <a href="../user/index.html" class="muted" style="font-size:.82rem;display:block;text-align:center;margin-top:10px;">← Back to citizen site</a>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+  (async () => {
+    if (isAdminLoggedIn()) {
+      try {
+        await api.auth.verify();
+        window.location.href = "index.html";
+      } catch (e) {
+        sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      }
+    }
+  })();
+
+  document.getElementById("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const u = document.getElementById("username").value.trim();
+    const p = document.getElementById("password").value.trim();
+    const errBox = document.getElementById("loginError");
+    errBox.classList.remove("show");
+
+    try {
+      const result = await api.auth.login(u, p);
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, result.token);
+      window.location.href = "index.html";
+    } catch (err) {
+      errBox.textContent = err.message || "Incorrect username or password. Try again.";
+      errBox.classList.add("show");
+    }
+  });
+</script>
+</body>
+</html>

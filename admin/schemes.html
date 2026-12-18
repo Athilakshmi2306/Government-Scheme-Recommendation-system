@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Schemes — Setu Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand"><span class="brand-mark">S</span>Setu Admin</div>
+    <a href="index.html" class="admin-link" data-page="index.html">📊 Dashboard</a>
+    <a href="schemes.html" class="admin-link" data-page="schemes.html">📋 Manage Schemes</a>
+    <a href="scheme-form.html" class="admin-link" data-page="scheme-form.html">➕ Add Scheme</a>
+    <a href="analytics.html" class="admin-link" data-page="analytics.html">📈 Analytics</a>
+    <div class="admin-sidebar-foot">
+      <a href="../user/index.html" class="admin-link">🌐 View citizen site</a>
+      <a href="#" class="admin-link" id="adminLogout">🚪 Log out</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1>Manage Schemes</h1>
+        <p class="muted" style="margin:0;">Every scheme here is what the citizen recommendation engine scores against.</p>
+      </div>
+      <a href="scheme-form.html" class="btn btn-primary">+ Add new scheme</a>
+    </div>
+
+    <div class="flex gap-16" style="margin-bottom:20px;flex-wrap:wrap;">
+      <input type="text" id="searchBox" placeholder="Search by name, category or ministry…" style="max-width:360px;">
+      <select id="categoryFilter" style="max-width:220px;"></select>
+      <button class="btn btn-ghost btn-sm" id="resetDataBtn">Reset to default data</button>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="admin-table">
+        <thead><tr><th>Scheme</th><th>Category</th><th>Ministry</th><th>Max income</th><th></th></tr></thead>
+        <tbody id="schemeTable"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <h3>No schemes match your search</h3>
+      <p>Try a different keyword or clear the category filter.</p>
+    </div>
+  </main>
+</div>
+
+<script src="../js/schemes-data.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/admin.js"></script>
+<script>
+(async function init() {
+  requireAdminAuth();
+  await refreshSchemes();
+
+  const tableBody = document.getElementById("schemeTable");
+  const searchBox = document.getElementById("searchBox");
+  const categoryFilter = document.getElementById("categoryFilter");
+  const emptyState = document.getElementById("emptyState");
+
+  function refreshCategoryOptions() {
+    const categories = [...new Set(SCHEMES.map(s => s.category))];
+    const current = categoryFilter.value;
+    categoryFilter.innerHTML = `<option value="">All categories</option>` + categories.map(c => `<option value="${c}">${c}</option>`).join("");
+    categoryFilter.value = categories.includes(current) ? current : "";
+  }
+  refreshCategoryOptions();
+
+  function render() {
+    const q = searchBox.value.trim().toLowerCase();
+    const cat = categoryFilter.value;
+    const filtered = SCHEMES.filter(s => {
+      const matchesQ = !q || (s.name + s.category + s.ministry).toLowerCase().includes(q);
+      const matchesCat = !cat || s.category === cat;
+      return matchesQ && matchesCat;
+    });
+
+    emptyState.style.display = filtered.length ? "none" : "block";
+    tableBody.innerHTML = filtered.map(s => `
+      <tr>
+        <td><b>${s.name}</b><div class="muted" style="font-size:.78rem;">${s.id}</div></td>
+        <td><span class="scheme-tag">${s.category}</span></td>
+        <td class="muted">${s.ministry}</td>
+        <td class="muted">${s.criteria.maxIncome ? fmtINRlocal(s.criteria.maxIncome) : "—"}</td>
+        <td>
+          <div class="row-actions">
+            <a href="scheme-form.html?edit=${s.id}" class="icon-btn">Edit</a>
+            <button class="icon-btn danger" data-delete="${s.id}">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    tableBody.querySelectorAll("[data-delete]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const s = SCHEMES.find(x => x.id === btn.dataset.delete);
+        if (!confirm(`Delete "${s.name}"? This can't be undone.`)) return;
+        btn.disabled = true;
+        try {
+          await deleteSchemeRemote(btn.dataset.delete);
+          refreshCategoryOptions();
+          render();
+        } catch (err) {
+          alert(err.message || "Couldn't delete that scheme.");
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function fmtINRlocal(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+
+  searchBox.addEventListener("input", render);
+  categoryFilter.addEventListener("change", render);
+  document.getElementById("resetDataBtn").addEventListener("click", async () => {
+    if (!confirm("Reset the scheme database to its original 18 schemes? Any edits or additions will be lost.")) return;
+    try {
+      await resetSchemesRemote();
+      refreshCategoryOptions();
+      render();
+    } catch (err) {
+      alert(err.message || "Couldn't reset the database.");
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

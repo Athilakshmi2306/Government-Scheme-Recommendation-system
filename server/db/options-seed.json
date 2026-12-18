@@ -1,0 +1,36 @@
+{
+  "states": [
+    "All India",
+    "Urban area",
+    "Rural area"
+  ],
+  "categories": [
+    "General",
+    "OBC",
+    "SC",
+    "ST",
+    "EWS"
+  ],
+  "occupations": [
+    "Farmer",
+    "Student",
+    "Salaried",
+    "Self-employed",
+    "Unemployed",
+    "Homemaker",
+    "Senior Citizen"
+  ],
+  "education": [
+    "Below 8th",
+    "8th pass",
+    "10th pass",
+    "12th pass",
+    "Graduate",
+    "Postgraduate"
+  ],
+  "genders": [
+    "Female",
+    "Male",
+    "Other"
+  ]
+}

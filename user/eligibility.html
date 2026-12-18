@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eligibility Check — Setu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span>Setu</a>
+    <div class="nav-links">
+      <a href="index.html" data-page="index.html">Home</a>
+      <a href="ocr-scan.html" data-page="ocr-scan.html">Scan Document</a>
+      <a href="eligibility.html" data-page="eligibility.html">Eligibility Check</a>
+      <a href="recommendations.html" data-page="recommendations.html">Recommendations</a>
+      <a href="assistant.html" data-page="assistant.html">AI Assistant</a>
+      <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+      <a href="about.html" data-page="about.html">About</a>
+    </div>
+    <div class="nav-cta">
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+</header>
+
+<section class="section--tight">
+  <div class="wrap" style="max-width:760px;">
+    <p class="eyebrow">Step-by-step, roughly 90 seconds</p>
+    <h1 style="font-size:2.3rem;">Tell us a little about you</h1>
+    <p class="lede">Nothing here leaves your browser — your answers are scored locally and saved only on this device.</p>
+    <a href="ocr-scan.html" class="muted" style="font-size:.85rem;display:inline-block;margin-top:6px;">📄 Prefer to scan a document instead? →</a>
+
+    <div id="ocrBanner" style="display:none;align-items:center;gap:12px;padding:15px 18px;background:var(--teal-light);border-radius:var(--radius-m);margin-top:22px;">
+      <span>✅</span>
+      <span style="font-size:.87rem;color:var(--teal-dark);">Some fields were auto-filled from your scanned document — please review them before continuing.</span>
+    </div>
+
+    <div class="stepper" id="stepper" style="margin-top:36px;">
+      <div class="step active" data-step="1"><div class="step-num">1</div><span class="step-label">Basics</span></div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2"><div class="step-num">2</div><span class="step-label">Household</span></div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3"><div class="step-num">3</div><span class="step-label">Work &amp; education</span></div>
+      <div class="step-line"></div>
+      <div class="step" data-step="4"><div class="step-num">4</div><span class="step-label">Review</span></div>
+    </div>
+
+    <form id="eligForm" class="card form-card">
+
+      <div class="form-panel active" data-panel="1">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" placeholder="e.g. Anjali Sharma" required>
+        </div>
+        <div class="field">
+          <label for="age">Age</label>
+          <input type="number" id="age" min="0" max="110" placeholder="e.g. 29" required>
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <div class="choice-grid" id="genderChoices"></div>
+        </div>
+        <div class="field">
+          <label>Area you live in</label>
+          <div class="choice-grid" id="areaChoices">
+            <div class="choice" data-value="urban">Urban</div>
+            <div class="choice" data-value="rural">Rural</div>
+          </div>
+        </div>
+        <div class="flex between" style="margin-top:8px;">
+          <span></span>
+          <button type="button" class="btn btn-dark" data-next="2">Continue</button>
+        </div>
+      </div>
+
+      <div class="form-panel" data-panel="2">
+        <div class="field">
+          <label for="income">Annual household income (₹)</label>
+          <input type="number" id="income" min="0" placeholder="e.g. 220000" required>
+          <p class="hint">Estimate is fine — this decides which income-capped schemes apply to you.</p>
+        </div>
+        <div class="field">
+          <label>Social category</label>
+          <div class="choice-grid" id="categoryChoices"></div>
+        </div>
+        <div class="field">
+          <label>Do you identify as a person with a disability?</label>
+          <div class="choice-grid" id="disabilityChoices">
+            <div class="choice" data-value="yes">Yes</div>
+            <div class="choice" data-value="no">No</div>
+          </div>
+        </div>
+        <div class="flex between" style="margin-top:8px;">
+          <button type="button" class="btn btn-ghost" data-prev="1">Back</button>
+          <button type="button" class="btn btn-dark" data-next="3">Continue</button>
+        </div>
+      </div>
+
+      <div class="form-panel" data-panel="3">
+        <div class="field">
+          <label>Current occupation</label>
+          <div class="choice-grid" id="occupationChoices"></div>
+        </div>
+        <div class="field">
+          <label>Highest education level</label>
+          <div class="choice-grid" id="educationChoices"></div>
+        </div>
+        <div class="flex between" style="margin-top:8px;">
+          <button type="button" class="btn btn-ghost" data-prev="2">Back</button>
+          <button type="button" class="btn btn-dark" data-next="4">Review</button>
+        </div>
+      </div>
+
+      <div class="form-panel" data-panel="4">
+        <h3>Review your answers</h3>
+        <div id="reviewBox" class="card" style="padding:20px;background:var(--paper-dim);border:none;font-size:.92rem;"></div>
+        <div class="flex between" style="margin-top:22px;">
+          <button type="button" class="btn btn-ghost" data-prev="3">Back</button>
+          <button type="submit" class="btn btn-primary">See my matches →</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-bottom" style="border-top:none;padding-top:0;">
+    <span>© 2026 Setu — demo project for illustration.</span>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+
+<script src="../js/schemes-data.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  function buildChoices(containerId, options) {
+    const el = document.getElementById(containerId);
+    options.forEach(opt => {
+      const div = document.createElement("div");
+      div.className = "choice";
+      div.dataset.value = opt;
+      div.textContent = opt;
+      el.appendChild(div);
+    });
+  }
+  buildChoices("genderChoices", OPTIONS.genders);
+  buildChoices("categoryChoices", OPTIONS.categories);
+  buildChoices("occupationChoices", OPTIONS.occupations);
+  buildChoices("educationChoices", OPTIONS.education);
+
+  // Prefill from a scanned document, if the person came from the OCR page.
+  // Values arrive as URL params (?name=...&age=...) rather than localStorage
+  // so the handoff works even when pages are opened directly from disk.
+  (function applyOcrDraft() {
+    const params = new URLSearchParams(window.location.search);
+    const draft = {
+      name: params.get("name"),
+      age: params.get("age"),
+      income: params.get("income"),
+      gender: params.get("gender"),
+      category: params.get("category")
+    };
+    const hasAny = Object.values(draft).some(v => v);
+    if (!hasAny) return;
+
+    document.getElementById("ocrBanner").style.display = "flex";
+    if (draft.name) document.getElementById("name").value = draft.name;
+    if (draft.age) document.getElementById("age").value = draft.age;
+    if (draft.income) document.getElementById("income").value = draft.income;
+    if (draft.gender) {
+      const el = [...document.getElementById("genderChoices").children].find(c => c.dataset.value.toLowerCase() === draft.gender.toLowerCase());
+      if (el) el.classList.add("selected");
+    }
+    if (draft.category) {
+      const el = [...document.getElementById("categoryChoices").children].find(c => c.dataset.value === draft.category);
+      if (el) el.classList.add("selected");
+    }
+    // Clean the address bar so refreshing the page doesn't re-trigger this
+    window.history.replaceState({}, "", "eligibility.html");
+  })();
+
+  document.querySelectorAll(".choice-grid").forEach(group => {
+    group.addEventListener("click", e => {
+      const target = e.target.closest(".choice");
+      if (!target) return;
+      [...group.children].forEach(c => c.classList.remove("selected"));
+      target.classList.add("selected");
+    });
+  });
+
+  function selectedValue(containerId) {
+    const el = document.getElementById(containerId).querySelector(".selected");
+    return el ? el.dataset.value : null;
+  }
+
+  function goToStep(n) {
+    document.querySelectorAll(".form-panel").forEach(p => p.classList.toggle("active", p.dataset.panel === String(n)));
+    document.querySelectorAll(".step").forEach(s => {
+      const step = Number(s.dataset.step);
+      s.classList.toggle("active", step === n);
+      s.classList.toggle("done", step < n);
+    });
+    if (n === 4) renderReview();
+    window.scrollTo({ top: document.getElementById("eligForm").offsetTop - 100, behavior: "smooth" });
+  }
+
+  document.querySelectorAll("[data-next]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const panel = btn.closest(".form-panel");
+      if (!validatePanel(panel.dataset.panel)) return;
+      goToStep(Number(btn.dataset.next));
+    });
+  });
+  document.querySelectorAll("[data-prev]").forEach(btn => {
+    btn.addEventListener("click", () => goToStep(Number(btn.dataset.prev)));
+  });
+
+  function validatePanel(n) {
+    if (n === "1") {
+      if (!document.getElementById("name").value || !document.getElementById("age").value || !selectedValue("genderChoices") || !selectedValue("areaChoices")) {
+        alert("Please fill in your name, age, gender and area before continuing.");
+        return false;
+      }
+    }
+    if (n === "2") {
+      if (!document.getElementById("income").value || !selectedValue("categoryChoices") || !selectedValue("disabilityChoices")) {
+        alert("Please complete income, category and disability status before continuing.");
+        return false;
+      }
+    }
+    if (n === "3") {
+      if (!selectedValue("occupationChoices") || !selectedValue("educationChoices")) {
+        alert("Please select your occupation and education level.");
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function renderReview() {
+    const box = document.getElementById("reviewBox");
+    box.innerHTML = `
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Name</span><b>${document.getElementById("name").value}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Age</span><b>${document.getElementById("age").value}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Gender</span><b>${selectedValue("genderChoices")}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Area</span><b>${selectedValue("areaChoices")}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Annual income</span><b>${fmtINR(document.getElementById("income").value)}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Category</span><b>${selectedValue("categoryChoices")}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Disability</span><b>${selectedValue("disabilityChoices")}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Occupation</span><b>${selectedValue("occupationChoices")}</b></div>
+      <div class="flex between" style="padding:6px 0;"><span class="muted">Education</span><b>${selectedValue("educationChoices")}</b></div>
+    `;
+  }
+
+  document.getElementById("eligForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const profile = {
+      name: document.getElementById("name").value,
+      age: Number(document.getElementById("age").value),
+      gender: selectedValue("genderChoices").toLowerCase(),
+      genderLabel: selectedValue("genderChoices"),
+      area: selectedValue("areaChoices"),
+      income: Number(document.getElementById("income").value),
+      category: selectedValue("categoryChoices"),
+      disability: selectedValue("disabilityChoices") === "yes",
+      occupation: selectedValue("occupationChoices").toLowerCase(),
+      occupationLabel: selectedValue("occupationChoices"),
+      education: selectedValue("educationChoices").toLowerCase(),
+      educationLabel: selectedValue("educationChoices")
+    };
+    setProfile(profile);
+    window.location.href = "recommendations.html";
+  });
+</script>
+</body>
+</html>

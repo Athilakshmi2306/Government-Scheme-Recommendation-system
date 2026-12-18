@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Setu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span>Setu</a>
+    <div class="nav-links">
+      <a href="index.html" data-page="index.html">Home</a>
+      <a href="ocr-scan.html" data-page="ocr-scan.html">Scan Document</a>
+      <a href="eligibility.html" data-page="eligibility.html">Eligibility Check</a>
+      <a href="recommendations.html" data-page="recommendations.html">Recommendations</a>
+      <a href="assistant.html" data-page="assistant.html">AI Assistant</a>
+      <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+      <a href="about.html" data-page="about.html">About</a>
+    </div>
+    <div class="nav-cta"><button class="nav-toggle" aria-label="Menu">☰</button></div>
+  </nav>
+</header>
+
+<section class="section--tight">
+  <div class="wrap">
+    <p class="eyebrow">Your space</p>
+    <h1 style="font-size:2.1rem;">Dashboard</h1>
+
+    <div id="dashContent"></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-bottom" style="border-top:none;padding-top:0;">
+    <span>© 2026 Setu — demo project for illustration.</span>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+
+<script src="../js/schemes-data.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/app.js"></script>
+<script>
+(async function init() {
+  await refreshSchemes();
+
+  const profile = getProfile();
+  const dash = document.getElementById("dashContent");
+
+  if (!profile) {
+    dash.innerHTML = `
+      <div class="empty-state">
+        <h3>No profile yet</h3>
+        <p>Run the eligibility check to build your dashboard — saved and applied schemes, plus your top matches, will show up here.</p>
+        <a href="eligibility.html" class="btn btn-primary" style="margin-top:12px;">Start eligibility check</a>
+      </div>`;
+  } else {
+    render();
+  }
+
+  function render() {
+    const saved = getList(SAVED_KEY);
+    const applied = getList(APPLIED_KEY);
+    const results = getRecommendations(profile);
+    const top3 = results.slice(0, 3);
+
+    dash.innerHTML = `
+      <div class="dash-grid" style="margin-top:28px;">
+        <div>
+          <div class="card profile-card">
+            <div class="avatar">${(profile.name || "?").charAt(0).toUpperCase()}</div>
+            <h3 style="margin-bottom:2px;">${profile.name}</h3>
+            <p class="muted" style="font-size:.85rem;">${profile.occupationLabel} · ${profile.area === 'urban' ? 'Urban' : 'Rural'}</p>
+            <div class="divider" style="margin:18px 0;"></div>
+            <div style="text-align:left;font-size:.85rem;">
+              <div class="flex between" style="padding:6px 0;"><span class="muted">Age</span><b>${profile.age}</b></div>
+              <div class="flex between" style="padding:6px 0;"><span class="muted">Income</span><b>${fmtINR(profile.income)}</b></div>
+              <div class="flex between" style="padding:6px 0;"><span class="muted">Category</span><b>${profile.category}</b></div>
+              <div class="flex between" style="padding:6px 0;"><span class="muted">Education</span><b>${profile.educationLabel}</b></div>
+            </div>
+            <a href="eligibility.html" class="btn btn-ghost btn-sm btn-block" style="margin-top:16px;">Edit profile</a>
+          </div>
+
+          <div class="card" style="padding:20px;margin-top:18px;">
+            <h4 style="font-family:var(--body);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--slate-dim);margin-bottom:14px;">At a glance</h4>
+            <div class="flex between" style="padding:6px 0;"><span class="muted">Saved schemes</span><b>${saved.length}</b></div>
+            <div class="flex between" style="padding:6px 0;"><span class="muted">Applied</span><b>${applied.length}</b></div>
+            <div class="flex between" style="padding:6px 0;"><span class="muted">Strong matches</span><b>${results.filter(r=>r.score>=80).length}</b></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="tabs">
+            <div class="tab active" data-tab="top">Top matches</div>
+            <div class="tab" data-tab="saved">Saved (${saved.length})</div>
+            <div class="tab" data-tab="applied">Applied (${applied.length})</div>
+          </div>
+
+          <div class="tab-panel active" data-panel="top">
+            ${top3.map(r => rowHtml(r.scheme, r.score)).join("") || emptyHtml("No matches yet")}
+          </div>
+          <div class="tab-panel" data-panel="saved">
+            ${saved.length ? saved.map(id => { const s = SCHEMES.find(x=>x.id===id); const r = scoreScheme(profile, s); return rowHtml(s, r.score); }).join("") : emptyHtml("You haven't saved any schemes yet. Browse recommendations and tap ☆ Save.")}
+          </div>
+          <div class="tab-panel" data-panel="applied">
+            ${applied.length ? applied.map(id => { const s = SCHEMES.find(x=>x.id===id); const r = scoreScheme(profile, s); return rowHtml(s, r.score); }).join("") : emptyHtml("Nothing marked as applied yet. Open a scheme's detail page to mark it.")}
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.querySelector(`.tab-panel[data-panel="${tab.dataset.tab}"]`).classList.add("active");
+      });
+    });
+  }
+
+  function rowHtml(scheme, score) {
+    return `
+      <a href="scheme-detail.html?id=${scheme.id}" class="list-row" style="color:inherit;">
+        <div class="flex center gap-16">
+          <div class="match-meter-sm" style="--pct:${score};width:44px;height:44px;">
+            <div class="match-meter-sm-inner" style="width:36px;height:36px;font-size:.68rem;">${score}%</div>
+          </div>
+          <div>
+            <b style="display:block;">${scheme.name}</b>
+            <span class="muted" style="font-size:.8rem;">${scheme.category}</span>
+          </div>
+        </div>
+        <span class="muted">→</span>
+      </a>`;
+  }
+  function emptyHtml(text) {
+    return `<div class="empty-state" style="padding:36px 20px;"><p>${text}</p></div>`;
+  }
+})();
+</script>
+</body>
+</html>

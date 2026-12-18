@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scan a Document — Setu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span>Setu</a>
+    <div class="nav-links">
+      <a href="index.html" data-page="index.html">Home</a>
+      <a href="ocr-scan.html" data-page="ocr-scan.html">Scan Document</a>
+      <a href="eligibility.html" data-page="eligibility.html">Eligibility Check</a>
+      <a href="recommendations.html" data-page="recommendations.html">Recommendations</a>
+      <a href="assistant.html" data-page="assistant.html">AI Assistant</a>
+      <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+      <a href="about.html" data-page="about.html">About</a>
+    </div>
+    <div class="nav-cta"><button class="nav-toggle" aria-label="Menu">☰</button></div>
+  </nav>
+</header>
+
+<section class="section--tight">
+  <div class="wrap" style="max-width:720px;">
+    <p class="eyebrow">OCR document scan</p>
+    <h1 style="font-size:2.1rem;">Scan a document instead of typing</h1>
+    <p class="lede">Upload a photo of an Aadhaar card, income certificate, or caste certificate. We'll read what we can and let you review it before it fills in your eligibility check.</p>
+
+    <div class="ocr-scope-note">
+      <span>🔒</span>
+      <span>The scan happens entirely in your browser — the image is never uploaded to a server. Extraction is best-effort, so you'll get a chance to check and correct every field before continuing.</span>
+    </div>
+
+    <div class="card" style="padding:32px;">
+
+      <div id="uploadStage">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon">📄</div>
+          <h3 style="margin-bottom:6px;">Drop an image here, or click to choose one</h3>
+          <p class="muted" style="font-size:.88rem;margin:0;">JPG or PNG works best. Make sure the text is in focus and well lit.</p>
+          <input type="file" id="fileInput" accept="image/*" capture="environment">
+        </div>
+        <div class="ocr-preview-wrap" id="previewWrap" style="display:none;">
+          <div class="ocr-preview"><img id="previewImg" alt="Uploaded document preview"></div>
+          <button class="btn btn-primary" id="extractBtn" style="margin-top:18px;">Extract details</button>
+          <button class="btn btn-ghost btn-sm" id="chooseAnotherBtn" style="margin-top:10px;">Choose a different image</button>
+        </div>
+      </div>
+
+      <div id="progressStage" style="display:none;text-align:center;padding:20px 0;">
+        <div class="ocr-progress"><div class="ocr-progress-fill" id="progressFill"></div></div>
+        <div class="ocr-status" id="progressStatus">Starting…</div>
+      </div>
+
+      <div id="resultStage" style="display:none;">
+        <h3>Here's what we could read</h3>
+        <p class="muted" style="font-size:.87rem;margin-bottom:18px;">Fields are editable — fix anything that looks off before continuing.</p>
+        <div id="fieldReview"></div>
+
+        <details class="ocr-collapse" style="margin-top:22px;">
+          <summary>View raw extracted text</summary>
+          <div class="ocr-collapse-body"><div class="raw-text-box" id="rawText"></div></div>
+        </details>
+
+        <div class="flex gap-16" style="margin-top:24px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="useInFormBtn">Use these details in Eligibility Check →</button>
+          <button class="btn btn-ghost" id="rescanBtn">Scan a different document</button>
+        </div>
+      </div>
+
+      <div id="errorStage" style="display:none;">
+        <div class="admin-error show" id="errorBox"></div>
+        <button class="btn btn-ghost" id="tryAgainBtn">Try again</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-bottom" style="border-top:none;padding-top:0;">
+    <span>© 2026 Setu — demo project for illustration.</span>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+<script src="../js/app.js"></script>
+<script src="../js/ocr.js"></script>
+<script>
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("fileInput");
+  const previewWrap = document.getElementById("previewWrap");
+  const previewImg = document.getElementById("previewImg");
+  const uploadStage = document.getElementById("uploadStage");
+  const progressStage = document.getElementById("progressStage");
+  const resultStage = document.getElementById("resultStage");
+  const errorStage = document.getElementById("errorStage");
+  const progressFill = document.getElementById("progressFill");
+  const progressStatus = document.getElementById("progressStatus");
+
+  let currentFile = null;
+  let parsedFields = {};
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file.type.startsWith("image/")) {
+      alert("Please choose an image file (JPG or PNG).");
+      return;
+    }
+    currentFile = file;
+    previewImg.src = URL.createObjectURL(file);
+    dropzone.style.display = "none";
+    previewWrap.style.display = "block";
+  }
+
+  document.getElementById("chooseAnotherBtn").addEventListener("click", () => {
+    currentFile = null;
+    fileInput.value = "";
+    dropzone.style.display = "block";
+    previewWrap.style.display = "none";
+  });
+
+  document.getElementById("extractBtn").addEventListener("click", runExtraction);
+  document.getElementById("rescanBtn").addEventListener("click", () => location.reload());
+  document.getElementById("tryAgainBtn").addEventListener("click", () => location.reload());
+
+  async function runExtraction() {
+    uploadStage.style.display = "none";
+    progressStage.style.display = "block";
+    progressFill.style.width = "0%";
+
+    try {
+      const text = await runOcr(currentFile, (status, progress) => {
+        progressStatus.textContent = status.replace(/-/g, " ");
+        progressFill.style.width = Math.round(progress * 100) + "%";
+      });
+      parsedFields = parseOcrText(text);
+      showResults(text);
+    } catch (err) {
+      progressStage.style.display = "none";
+      errorStage.style.display = "block";
+      document.getElementById("errorBox").textContent = err.message || "Something went wrong reading that image.";
+    }
+  }
+
+  const FIELD_LABELS = {
+    name: "Full name",
+    age: "Age",
+    gender: "Gender",
+    income: "Annual income",
+    idNumber: "ID number",
+    category: "Social category"
+  };
+
+  function showResults(rawText) {
+    progressStage.style.display = "none";
+    resultStage.style.display = "block";
+    document.getElementById("rawText").textContent = rawText.trim() || "(no readable text found)";
+
+    const box = document.getElementById("fieldReview");
+    const keys = Object.keys(FIELD_LABELS).filter(k => parsedFields[k]);
+
+    if (!keys.length) {
+      box.innerHTML = `<div class="empty-state" style="padding:30px 10px;"><p>We couldn't confidently read any fields from this image. You can still fill in the eligibility check manually.</p></div>`;
+      return;
+    }
+
+    box.innerHTML = keys.map(k => {
+      const f = parsedFields[k];
+      const displayVal = k === "income" ? fmtINR(f.value) : f.value;
+      return `
+        <div class="field-review-row">
+          <label>${FIELD_LABELS[k]}</label>
+          <input type="text" data-field="${k}" value="${displayVal}">
+          <span class="field-confidence ${f.confidence === 'low' ? 'low' : ''}">${f.confidence} confidence</span>
+        </div>`;
+    }).join("");
+  }
+
+  document.getElementById("useInFormBtn").addEventListener("click", () => {
+    const draft = {};
+    document.querySelectorAll("#fieldReview [data-field]").forEach(input => {
+      const key = input.dataset.field;
+      let val = input.value.trim();
+      if (key === "age") val = String(parseInt(val, 10) || "");
+      if (key === "income") val = String(parseInt(val.replace(/[^\d]/g, ""), 10) || "");
+      if (val) draft[key] = val;
+    });
+
+    // Passed as URL params rather than localStorage: this works reliably
+    // even when the page is opened directly from disk (file://), where some
+    // browsers isolate localStorage per file and a redirect would lose it.
+    const params = new URLSearchParams(draft);
+    window.location.href = "eligibility.html?" + params.toString();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Setu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span>Setu</a>
+    <div class="nav-links">
+      <a href="index.html" data-page="index.html">Home</a>
+      <a href="ocr-scan.html" data-page="ocr-scan.html">Scan Document</a>
+      <a href="eligibility.html" data-page="eligibility.html">Eligibility Check</a>
+      <a href="recommendations.html" data-page="recommendations.html">Recommendations</a>
+      <a href="assistant.html" data-page="assistant.html">AI Assistant</a>
+      <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+      <a href="about.html" data-page="about.html">About</a>
+    </div>
+    <div class="nav-cta"><button class="nav-toggle" aria-label="Menu">☰</button></div>
+  </nav>
+</header>
+
+<section class="section--tight">
+  <div class="wrap" style="max-width:760px;">
+    <p class="eyebrow">About the project</p>
+    <h1 style="font-size:2.2rem;">Setu means bridge.</h1>
+    <p class="lede">Government welfare schemes exist, but finding the ones you qualify for usually means reading dozens of eligibility notices scattered across ministries. Setu is a matching layer on top of that information — built to make eligibility legible in under two minutes.</p>
+
+    <div class="divider"></div>
+
+    <h2 id="how-ai-works">How the matching works</h2>
+    <p>Setu does not guess. Every scheme in the database is stored with structured eligibility criteria — income ceilings, age bands, occupation, social category, gender, location and education. When you complete the eligibility check, your answers are compared field by field against every scheme, and each match earns weighted points for every criterion satisfied.</p>
+    <p>The result is a 0–100 score with a short, plain-language explanation of exactly which criteria matched. Scores above 80 indicate a strong match; below 30 usually means the scheme isn't designed for your situation. Nothing is inferred beyond what the rules say — you can see the reasoning behind every score.</p>
+
+    <div class="grid grid-3" style="margin:28px 0;">
+      <div class="card" style="padding:22px;">
+        <h3 style="font-size:1.05rem;">Transparent scoring</h3>
+        <p class="muted" style="font-size:.88rem;margin:0;">Every score comes with the specific reasons it was awarded — no black box.</p>
+      </div>
+      <div class="card" style="padding:22px;">
+        <h3 style="font-size:1.05rem;">On-device only</h3>
+        <p class="muted" style="font-size:.88rem;margin:0;">Your profile is stored in your browser's local storage, not on a server.</p>
+      </div>
+      <div class="card" style="padding:22px;">
+        <h3 style="font-size:1.05rem;">Assistant, not oracle</h3>
+        <p class="muted" style="font-size:.88rem;margin:0;">The chat assistant answers from scheme records, it doesn't invent details.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2>A note on accuracy</h2>
+    <p>This is a demonstration project. Scheme names, benefits and eligibility rules are simplified for illustration and change over time in reality. Always confirm current details on the relevant official government portal before making decisions or applying.</p>
+
+    <div class="divider"></div>
+
+    <h2>Data we track</h2>
+    <ul class="doc-list">
+      <li>18 schemes across 9 categories: Agriculture, Health, Education, Housing, Women &amp; Child, Senior Citizen, Business &amp; MSME, Disability and Employment</li>
+      <li>Structured criteria: income, age, gender, occupation, social category, education, disability status and location</li>
+      <li>Your profile answers, saved schemes and applied schemes — all stored locally on this device</li>
+    </ul>
+
+    <a href="eligibility.html" class="btn btn-primary" style="margin-top:20px;">Run the eligibility check</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-bottom" style="border-top:none;padding-top:0;">
+    <span>© 2026 Setu — demo project for illustration.</span>
+    <a href="index.html">Home</a>
+  </div>
+</footer>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

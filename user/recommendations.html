@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Recommendations — Setu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .filters-row{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0;}
+  .filter-chip{padding:8px 15px;border-radius:999px;border:1px solid var(--line-strong);font-size:.85rem;font-weight:500;cursor:pointer;background:var(--card);}
+  .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .score-strip{width:100%;height:6px;border-radius:4px;background:var(--line);overflow:hidden;}
+  .score-strip i{display:block;height:100%;background:var(--teal);}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span>Setu</a>
+    <div class="nav-links">
+      <a href="index.html" data-page="index.html">Home</a>
+      <a href="ocr-scan.html" data-page="ocr-scan.html">Scan Document</a>
+      <a href="eligibility.html" data-page="eligibility.html">Eligibility Check</a>
+      <a href="recommendations.html" data-page="recommendations.html">Recommendations</a>
+      <a href="assistant.html" data-page="assistant.html">AI Assistant</a>
+      <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+      <a href="about.html" data-page="about.html">About</a>
+    </div>
+    <div class="nav-cta"><button class="nav-toggle" aria-label="Menu">☰</button></div>
+  </nav>
+</header>
+
+<section class="section--tight">
+  <div class="wrap">
+    <div id="noProfileNotice" style="display:none;" class="card" style="padding:22px;background:var(--danger-bg);border:none;margin-bottom:24px;">
+      <b style="color:var(--danger);">No profile found yet.</b>
+      <span class="muted"> Showing all schemes unscored — </span>
+      <a href="eligibility.html" style="color:var(--teal-dark);font-weight:600;">run the eligibility check</a>
+      <span class="muted"> for a personalised match score.</span>
+    </div>
+
+    <p class="eyebrow" id="eyebrowText">Your matches</p>
+    <h1 id="pageTitle" style="font-size:2.2rem;">Ranked for your profile</h1>
+    <p class="lede" id="pageSub">Every scheme below is scored against the answers from your eligibility check.</p>
+
+    <div class="filters-row" id="filterRow"></div>
+
+    <div class="grid grid-3" id="resultsGrid" style="margin-top:8px;"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <h3>No schemes match this filter</h3>
+      <p>Try a different category, or re-run the eligibility check with broader answers.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-bottom" style="border-top:none;padding-top:0;">
+    <span>© 2026 Setu — demo project for illustration.</span>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+
+<script src="../js/schemes-data.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/app.js"></script>
+<script>
+(async function init() {
+  await refreshSchemes();
+
+  const profile = getProfile();
+  const grid = document.getElementById("resultsGrid");
+  const noProfile = document.getElementById("noProfileNotice");
+  let activeCategory = qs("category") || "All";
+
+  if (!profile) {
+    noProfile.style.display = "block";
+    document.getElementById("pageTitle").textContent = "Browse all schemes";
+    document.getElementById("pageSub").textContent = "Run the eligibility check any time to see a personalised score for each of these.";
+  }
+
+  const fallbackProfile = {
+    age: 30, gender: "female", genderLabel: "Female", area: "urban", income: 300000,
+    category: "General", disability: false, occupation: "unemployed", occupationLabel: "Unemployed",
+    education: "graduate", educationLabel: "Graduate"
+  };
+
+  const results = getRecommendations(profile || fallbackProfile);
+
+  // Build category filter chips
+  const categories = ["All", ...new Set(SCHEMES.map(s => s.category))];
+  const filterRow = document.getElementById("filterRow");
+  categories.forEach(cat => {
+    const chip = document.createElement("div");
+    chip.className = "filter-chip" + (cat === activeCategory ? " active" : "");
+    chip.textContent = cat;
+    chip.addEventListener("click", () => {
+      activeCategory = cat;
+      [...filterRow.children].forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      render();
+    });
+    filterRow.appendChild(chip);
+  });
+  if (![...categories].includes(activeCategory)) activeCategory = "All";
+
+  function render() {
+    grid.innerHTML = "";
+    const filtered = results.filter(r => activeCategory === "All" || r.scheme.category === activeCategory);
+    document.getElementById("emptyState").style.display = filtered.length ? "none" : "block";
+
+    filtered.forEach(r => {
+      const label = scoreLabel(r.score);
+      const saved = getList(SAVED_KEY).includes(r.scheme.id);
+      const card = document.createElement("div");
+      card.className = "card scheme-card";
+      card.innerHTML = `
+        <div class="scheme-card-top">
+          <div>
+            <span class="scheme-tag">${r.scheme.category}</span>
+            <h3>${r.scheme.name}</h3>
+          </div>
+          <div class="match-meter-sm" style="--pct:${r.score}">
+            <div class="match-meter-sm-inner">${r.score}%</div>
+          </div>
+        </div>
+        <p class="muted" style="font-size:.9rem;margin:0;">${r.scheme.summary}</p>
+        <div class="score-strip"><i style="width:${r.score}%"></i></div>
+        <div class="flex gap-8" style="flex-wrap:wrap;">
+          <span class="badge badge-${label.tone === 'success' ? 'success' : label.tone === 'danger' ? 'danger' : 'ink'}">${label.text}</span>
+          <span class="scheme-meta"><span>${r.scheme.ministry}</span></span>
+        </div>
+        ${r.reasons.length ? `<div class="why-match"><b>Why it matched:</b> ${r.reasons.join("; ")}.</div>` : ""}
+        <div class="flex gap-8" style="margin-top:auto;">
+          <a href="scheme-detail.html?id=${r.scheme.id}" class="btn btn-dark btn-sm" style="flex:1;">View details</a>
+          <button class="btn btn-ghost btn-sm save-btn" data-id="${r.scheme.id}">${saved ? "★ Saved" : "☆ Save"}</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll(".save-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const list = toggleListItem(SAVED_KEY, btn.dataset.id);
+        btn.textContent = list.includes(btn.dataset.id) ? "★ Saved" : "☆ Save";
+      });
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

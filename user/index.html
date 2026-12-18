@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setu — Find the government schemes you actually qualify for</title>
+<meta name="description" content="Setu matches your profile against government welfare schemes and shows a plain-language eligibility score for each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span>Setu</a>
+    <div class="nav-links">
+      <a href="index.html" data-page="index.html">Home</a>
+      <a href="ocr-scan.html" data-page="ocr-scan.html">Scan Document</a>
+      <a href="eligibility.html" data-page="eligibility.html">Eligibility Check</a>
+      <a href="recommendations.html" data-page="recommendations.html">Recommendations</a>
+      <a href="assistant.html" data-page="assistant.html">AI Assistant</a>
+      <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+      <a href="about.html" data-page="about.html">About</a>
+    </div>
+    <div class="nav-cta">
+      <a href="eligibility.html" class="btn btn-primary btn-sm">Check eligibility</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">AI-assisted scheme matching</p>
+      <h1>Find the government schemes you actually qualify for.</h1>
+      <p class="lede">Answer a short questionnaire once. Setu scores every scheme in its database against your profile — age, income, occupation, location — and ranks what you're most likely eligible for, with the reasons shown in plain language.</p>
+      <div class="hero-actions">
+        <a href="eligibility.html" class="btn btn-primary">Start eligibility check</a>
+        <a href="ocr-scan.html" class="btn btn-ghost">📄 Scan a document instead</a>
+        <a href="assistant.html" class="btn btn-ghost">Ask the AI Assistant</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>18</b><span>schemes tracked</span></div>
+        <div class="stat"><b>9</b><span>categories covered</span></div>
+        <div class="stat"><b>&lt;2 min</b><span>to get matched</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="match-meter" style="--pct:84">
+        <div class="match-meter-inner">
+          <b>84%</b>
+          <span>Sample match score</span>
+        </div>
+      </div>
+      <p class="text-center muted" style="margin-top:18px;font-size:.85rem;">This is what a scored scheme card looks like — see yours after the eligibility check.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="wrap">
+    <p class="eyebrow">Browse by category</p>
+    <h2>Nine areas of everyday life, one matching engine</h2>
+    <div class="grid grid-4" style="margin-top:32px;">
+      <a href="recommendations.html?category=Agriculture" class="category-card">
+        <div class="category-icon">🌾</div>
+        <h3>Agriculture</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Income support, credit and crop insurance for farmers.</p>
+      </a>
+      <a href="recommendations.html?category=Health" class="category-card">
+        <div class="category-icon">🏥</div>
+        <h3>Health</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Hospitalisation cover and family health insurance.</p>
+      </a>
+      <a href="recommendations.html?category=Education" class="category-card">
+        <div class="category-icon">🎓</div>
+        <h3>Education</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Scholarships for school and higher-education students.</p>
+      </a>
+      <a href="recommendations.html?category=Housing" class="category-card">
+        <div class="category-icon">🏠</div>
+        <h3>Housing</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Interest subsidies and grants toward your first home.</p>
+      </a>
+      <a href="recommendations.html?category=Business%20%26%20MSME" class="category-card">
+        <div class="category-icon">🧰</div>
+        <h3>Business &amp; MSME</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Collateral-free loans for small enterprises and vendors.</p>
+      </a>
+      <a href="recommendations.html?category=Women%20%26%20Child" class="category-card">
+        <div class="category-icon">👩‍👧</div>
+        <h3>Women &amp; Child</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Savings, safety and household support schemes.</p>
+      </a>
+      <a href="recommendations.html?category=Senior%20Citizen" class="category-card">
+        <div class="category-icon">🧓</div>
+        <h3>Senior Citizen</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Pension schemes for retirement and old age security.</p>
+      </a>
+      <a href="recommendations.html?category=Disability" class="category-card">
+        <div class="category-icon">♿</div>
+        <h3>Disability</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Pensions and assistive-device support.</p>
+      </a>
+      <a href="recommendations.html?category=Employment" class="category-card">
+        <div class="category-icon">💼</div>
+        <h3>Employment</h3>
+        <p class="muted" style="margin:0;font-size:.88rem;">Subsidies to start a micro-enterprise and self-employ.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>Three steps between you and your entitlements</h2>
+    <div class="grid grid-3" style="margin-top:32px;">
+      <div class="card" style="padding:28px;">
+        <div class="step-num" style="margin-bottom:16px;">1</div>
+        <h3>Tell us about yourself</h3>
+        <p class="muted">Age, income, occupation, location and category — answered once, stored only on your device.</p>
+      </div>
+      <div class="card" style="padding:28px;">
+        <div class="step-num" style="margin-bottom:16px;">2</div>
+        <h3>Get scored, not guessed</h3>
+        <p class="muted">Every scheme is checked against your answers and given a transparent 0–100 match score with reasons.</p>
+      </div>
+      <div class="card" style="padding:28px;">
+        <div class="step-num" style="margin-bottom:16px;">3</div>
+        <h3>Apply with confidence</h3>
+        <p class="muted">Each match links to the documents you'll need and the exact steps to apply.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--ink">
+  <div class="wrap flex between center" style="flex-wrap:wrap;gap:24px;">
+    <div>
+      <h2>Not sure where to start? Ask the assistant.</h2>
+      <p class="lede" style="color:#AEB4C7;">Type a question like "documents for PM Awas Yojana" and get a direct answer pulled from the scheme database.</p>
+    </div>
+    <a href="assistant.html" class="btn btn-primary">Open AI Assistant</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="color:#fff;margin-bottom:12px;"><span class="brand-mark">S</span>Setu</div>
+        <p style="color:#8890AC;font-size:.88rem;max-width:32ch;">An independent matching layer over public welfare scheme data — built to make eligibility legible, not to replace official portals.</p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <a href="eligibility.html">Eligibility Check</a>
+        <a href="recommendations.html">Recommendations</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+      <div>
+        <h4>Learn</h4>
+        <a href="assistant.html">AI Assistant</a>
+        <a href="about.html">About Setu</a>
+        <a href="about.html#how-ai-works">How the matching works</a>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <a href="recommendations.html?category=Agriculture">Agriculture</a>
+        <a href="recommendations.html?category=Health">Health</a>
+        <a href="recommendations.html?category=Education">Education</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Demo project for illustration — always confirm details on official government portals before applying.</span>
+      <span>© 2026 Setu</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/schemes-data.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>

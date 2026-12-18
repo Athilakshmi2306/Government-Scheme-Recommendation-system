@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scheme Detail — Setu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a href="index.html" class="brand"><span class="brand-mark">S</span>Setu</a>
+    <div class="nav-links">
+      <a href="index.html" data-page="index.html">Home</a>
+      <a href="ocr-scan.html" data-page="ocr-scan.html">Scan Document</a>
+      <a href="eligibility.html" data-page="eligibility.html">Eligibility Check</a>
+      <a href="recommendations.html" data-page="recommendations.html">Recommendations</a>
+      <a href="assistant.html" data-page="assistant.html">AI Assistant</a>
+      <a href="dashboard.html" data-page="dashboard.html">Dashboard</a>
+      <a href="about.html" data-page="about.html">About</a>
+    </div>
+    <div class="nav-cta"><button class="nav-toggle" aria-label="Menu">☰</button></div>
+  </nav>
+</header>
+
+<section class="section--tight">
+  <div class="wrap">
+    <a href="recommendations.html" class="muted" style="font-size:.88rem;">← Back to recommendations</a>
+    <div id="content" style="margin-top:22px;"></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-bottom" style="border-top:none;padding-top:0;">
+    <span>© 2026 Setu — demo project for illustration.</span>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+
+<script src="../js/schemes-data.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/app.js"></script>
+<script>
+(async function init() {
+  await refreshSchemes();
+
+  const id = qs("id");
+  const scheme = SCHEMES.find(s => s.id === id);
+  const container = document.getElementById("content");
+
+  if (!scheme) {
+    container.innerHTML = `<div class="empty-state"><h3>Scheme not found</h3><p>It may have been renamed or removed. <a href="recommendations.html">Browse all schemes</a>.</p></div>`;
+  } else {
+    const profile = getProfile();
+    let scoreBlock = "";
+    if (profile) {
+      const result = scoreScheme(profile, scheme);
+      const label = scoreLabel(result.score);
+      scoreBlock = `
+        <div class="card" style="padding:20px;text-align:center;">
+          <div class="match-meter-sm" style="--pct:${result.score};width:96px;height:96px;margin:0 auto 12px;">
+            <div class="match-meter-sm-inner" style="width:74px;height:74px;font-size:1.1rem;">${result.score}%</div>
+          </div>
+          <span class="badge badge-${label.tone === 'success' ? 'success' : label.tone === 'danger' ? 'danger' : 'ink'}">${label.text}</span>
+          ${result.reasons.length ? `<div class="why-match" style="margin-top:14px;text-align:left;"><b>Why:</b> ${result.reasons.join("; ")}.</div>` : ""}
+        </div>`;
+    } else {
+      scoreBlock = `
+        <div class="card" style="padding:20px;text-align:center;">
+          <p class="muted" style="font-size:.88rem;">Run the eligibility check to see your personal match score for this scheme.</p>
+          <a href="eligibility.html" class="btn btn-primary btn-sm btn-block">Check eligibility</a>
+        </div>`;
+    }
+
+    const saved = getList(SAVED_KEY).includes(scheme.id);
+    const applied = getList(APPLIED_KEY).includes(scheme.id);
+
+    container.innerHTML = `
+      <div class="detail-hero">
+        <div>
+          <span class="scheme-tag">${scheme.category}</span>
+          <h1 style="font-size:2.1rem;">${scheme.name}</h1>
+          <p class="muted">${scheme.ministry}</p>
+          <p class="lede">${scheme.summary}</p>
+
+          <div class="detail-block">
+            <h3>Benefits</h3>
+            <ul class="doc-list">${scheme.benefits.map(b => `<li>${b}</li>`).join("")}</ul>
+          </div>
+          <div class="detail-block">
+            <h3>Documents required</h3>
+            <ul class="doc-list">${scheme.documents.map(d => `<li>${d}</li>`).join("")}</ul>
+          </div>
+          <div class="detail-block">
+            <h3>How to apply</h3>
+            <p>${scheme.process}</p>
+          </div>
+        </div>
+
+        <div class="sticky-apply">
+          ${scoreBlock}
+          <div class="card" style="padding:20px;margin-top:16px;">
+            <button class="btn btn-ghost btn-block save-btn" data-id="${scheme.id}" style="margin-bottom:10px;">${saved ? "★ Saved to dashboard" : "☆ Save for later"}</button>
+            <button class="btn btn-teal btn-block applied-btn" data-id="${scheme.id}">${applied ? "✓ Marked as applied" : "Mark as applied"}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.querySelector(".save-btn").addEventListener("click", function () {
+      const list = toggleListItem(SAVED_KEY, this.dataset.id);
+      this.textContent = list.includes(this.dataset.id) ? "★ Saved to dashboard" : "☆ Save for later";
+    });
+    document.querySelector(".applied-btn").addEventListener("click", function () {
+      const list = toggleListItem(APPLIED_KEY, this.dataset.id);
+      this.textContent = list.includes(this.dataset.id) ? "✓ Marked as applied" : "Mark as applied";
+    });
+  }
+})();
+</script>
+</body>
+</html>
